@@ -1,0 +1,10 @@
+idf_component_register(
+  SRCS
+    "CMD.cpp"
+  INCLUDE_DIRS
+    "include"
+  REQUIRES
+    system
+    utils
+    msg
+)

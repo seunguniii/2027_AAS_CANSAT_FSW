@@ -41,22 +41,25 @@ namespace CMD{
     
     const Node::Address my_addr = my_node.getAddress();
     
-    if(!Msg::detail::getPacket(packet, my_addr, 
-                               Msg::IDof<CMD>::type, sizeof(CMD)))
+    if(!Msg::detail::getPacket(packet, my_addr, Msg::IDof<CMD>::type, sizeof(CMD)))
       return RxResult::NO_PACKET;
     
-    CMD rx_cmd{};
-    std::memcpy(&rx_cmd, packet.payload, sizeof(CMD));
+    if(packet.header.msg_type != Msg::MsgType::CMD) return RxResult::INVALID_CMD;
     
-    if(!utils::verifyCRC(rx_cmd)) return RxResult::INVALID_CRC;
-    if(!validateCMD(rx_cmd)) return RxResult::INVALID_CMD;
+    CMD rxCMD{};
+    std::memcpy(&rxCMD, packet.payload, sizeof(CMD));
+    cmd = rxCMD;
     
-    cmd = rx_cmd;
+    if(!utils::verifyCRC(rxCMD)) return RxResult::INVALID_CRC;
+    
+    if(rxCMD.rx_addr.mcu != my_addr.mcu) return RxResult::INVALID_DESTINATION;
+    if(!validateCMD(rxCMD)) return RxResult::INVALID_CMD;
+    
     return RxResult::ACCEPTED;
   }
   
   bool validateCMD(const CMD& cmd){
-    switch(command.verb){
+    switch(cmd.verb){
       case Verb::START:
       case Verb::STOP:
       case Verb::KILL:
@@ -65,7 +68,7 @@ namespace CMD{
         return true;
       
       case Verb::REBOOT:
-        return cmd.noun == Noun.MCU && cmd.param == 0;
+        return cmd.noun == Noun::MCU && cmd.param == 0;
       
       case Verb::CALIBRATE:
         return cmd.noun == Noun::ALTITUDE
@@ -78,9 +81,10 @@ namespace CMD{
       
       case Verb::ACTIVATE:
         return cmd.noun == Noun::FLIGHTMODE
-               || Noun::MECHANISM;
+               || cmd.noun == Noun::MECHANISM;
       
       default:
         return false;
-  }
-}
+    }//switch
+  }//validateCMD()
+}//namespace CMD

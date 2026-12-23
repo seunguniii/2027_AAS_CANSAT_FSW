@@ -4,7 +4,7 @@ namespace App {
   TaskHandle_t supervisor_handle = nullptr;
   TaskHandle_t sensor_handle = nullptr;
   TaskHandle_t telemetry_handle = nullptr;
-  TaskHandle_t cmd_relay_handle = nullptr;
+  TaskHandle_t command_handle = nullptr;
   TaskHandle_t actuator_handle = nullptr;
   TaskHandle_t logger_handle = nullptr;
   

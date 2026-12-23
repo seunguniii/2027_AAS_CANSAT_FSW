@@ -26,6 +26,7 @@ namespace CMD{
   
   enum class Noun: uint8_t{
     NODE = 0,
+    TASK = NODE, //TODO reword NODE to TASK
     MCU = 1,
     
     ALTITUDE = 100,
@@ -75,6 +76,7 @@ namespace CMD{
     NO_PACKET = 1,
     INVALID_CRC = 2,
     INVALID_CMD = 3,
+    INVALID_DESTINATION = 4,
   };
   
   CMD buildCMD(Node::Address rx_addr, uint16_t sq_num, 
@@ -82,7 +84,7 @@ namespace CMD{
   
   bool validateCMD(const CMD& cmd);
   
-  RxResult rxCMD(const Msg::Node& my_node, CMD& cmd);
+  RxResult getCMD(const Msg::Node& my_node, CMD& cmd);
   
   static_assert(sizeof(Node::Address) == 2);
   static_assert(sizeof(CMD) == 12);

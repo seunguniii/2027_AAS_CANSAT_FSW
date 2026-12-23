@@ -2,9 +2,9 @@
 #include "Port.hpp"
 
 namespace Bridge{
-  bool forwardPacket(const Msg::Node& this_node){
+  bool forwardFromESPNOW(const Msg::Node& this_node){
     /*
-    forwards packet from esp to gs port
+    forwards packet from esp to gcs port
     gets packet directed for my node
     input: my node
     output: received packet
@@ -31,8 +31,22 @@ namespace Bridge{
     
     return Port::sendPacket(type, packet);
   }
-}
-
-namespace CMD{
-  //TODO bool forwardPacket() //GS -> CanSat
+  
+  bool forwardFromUSB(const Msg::Node& that_node){
+    /*
+    gets packet from gs port to esp
+    forwards it to cansat mcu
+    input: target node
+    output: packet sent?
+    */
+    
+    Msg::Packet packet{};
+    Port::FrameType type{};
+    
+    if(!Port::getPacket(type, packet)) return false;
+    if(type != Port::FrameType::CMD) return false;
+    if(packet.header.msg_type != Msg::MsgType::CMD) return false;
+    
+    return Msg::detail::sendPacket(packet);
+  }
 }

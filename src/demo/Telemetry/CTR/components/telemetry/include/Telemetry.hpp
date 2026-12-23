@@ -114,5 +114,7 @@ namespace Telemetry {
               const Sensor::GNSS& gnss,
               const Sensor::PowerMonitor& sp1_monitor,
               const Sensor::PowerMonitor& sp2_monitor,
-              FlightMode mode, uint8_t mech_state);
+              FlightMode mode, uint8_t mech_state,
+              CMD::Ack cmd_rx, CMD::RxResult rx_result, CMD::Ack cmd_exec,
+              CMD::SCI cmd_sci, CMD::RxResult sci_rx_result);
 }//namespace telemetry

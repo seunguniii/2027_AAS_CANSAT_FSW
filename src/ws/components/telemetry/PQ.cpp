@@ -21,7 +21,9 @@ namespace Telemetry{
                       const Sensor::GNSS& gnss,
                       const Sensor::PowerMonitor& sp1_monitor,
                       const Sensor::PowerMonitor& sp2_monitor,
-                      FlightMode mode, uint8_t mech_state){    
+                      FlightMode mode, uint8_t mech_state,
+                      CMD::Ack cmd_rx, CMD::RxResult rx_result, CMD::Ack cmd_exec,
+                      CMD::SCI cmd_sci, CMD::RxResult sci_rx_result){    
                       
     //GET DATA
     //counters
@@ -61,9 +63,11 @@ namespace Telemetry{
     
     //miscellaneous
     //telemetry.cmd_echo = cmd_logger.echo; TODO
-    telemetry.cmd_echo = CMD::PQ::INIT; //dummy
-    telemetry.image_stabilization = CMD::PQ::IMG_STB; //dummy
-    telemetry.science_exp = CMD::PQ::SCI_EXP; //dummy
+    telemetry.cmd_rx = cmd_rx;
+    telemetry.cmd_rx_result = rx_result;
+    telemetry.cmd_exec = cmd_exec;
+    telemetry.cmd_sci = cmd_sci;
+    telemetry.sci_rx_result = sci_rx_result;
     
     utils::buildCRC(telemetry);
     
@@ -79,7 +83,9 @@ namespace Telemetry{
               const Sensor::GNSS& gnss,
               const Sensor::PowerMonitor& sp1_monitor,
               const Sensor::PowerMonitor& sp2_monitor,
-              FlightMode mode, uint8_t mech_state){
+              FlightMode mode, uint8_t mech_state,
+              CMD::Ack cmd_rx, CMD::RxResult rx_result, CMD::Ack cmd_exec,
+              CMD::SCI cmd_sci, CMD::RxResult sci_rx_result){
 
     PQ telemetry = buildPQTelemetry(this_node,
                                     barometer,
@@ -89,7 +95,9 @@ namespace Telemetry{
                                     gnss,
                                     sp1_monitor,
                                     sp2_monitor,
-                                    mode, mech_state);
+                                    mode, mech_state,
+                                    cmd_rx, rx_result, cmd_exec,
+                                    cmd_sci, sci_rx_result);
     pq_packet_count++;
     return this_node.send(telemetry, peer_node.getAddress());  
   }

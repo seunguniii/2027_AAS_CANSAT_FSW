@@ -32,7 +32,7 @@ namespace App{
     State::Mech lid_state;
     State::Mech pq_dply_state;
     
-    uint8_t task_summary; //
+    uint8_t task_summary;
     int64_t captured_at_ms = 0;
   };
   
@@ -49,7 +49,7 @@ namespace App{
   
   struct CmdSnapshot{
     CMD::Ack cmd_rx{};
-    CMD::RxResult rx_result;
+    CMD::RxResult rx_result = CMD::RxResult::NO_PACKET;
     CMD::Ack cmd_exec{};
     int64_t captured_at_ms = 0;
   };
@@ -66,7 +66,7 @@ namespace App{
     
     std::atomic<int64_t> sensor_heartbeat_ms{0};
     std::atomic<int64_t> telemetry_heartbeat_ms{0};
-    std::atomic<int64_t> cmd_relay_heartbeat_ms{0};
+    std::atomic<int64_t> command_heartbeat_ms{0};
     std::atomic<int64_t> actuator_heartbeat_ms{0};
     std::atomic<int64_t> logger_heartbeat_ms{0};
     
@@ -82,7 +82,7 @@ namespace App{
   void sensorTask(void* parameter);
   void telemetryTask(void* parameter);
   void supervisorTask(void* parameter);
-  void cmdRelayTask(void* parameter);
+  void commandTask(void* parameter);
   void actuatorTask(void* parameter);
   void loggerTask(void* parameter);
   
@@ -90,7 +90,7 @@ namespace App{
   extern TaskHandle_t supervisor_handle;
   extern TaskHandle_t sensor_handle;
   extern TaskHandle_t telemetry_handle;
-  extern TaskHandle_t cmd_relay_handle;
+  extern TaskHandle_t command_handle;
   extern TaskHandle_t actuator_handle;
   extern TaskHandle_t logger_handle;
 }//namespace app

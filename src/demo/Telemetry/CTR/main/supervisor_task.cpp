@@ -22,6 +22,7 @@ namespace{
   //task heartbeat
   constexpr int64_t SENSOR_TASK_TIMEOUT_MS = 500;
   constexpr int64_t TELEMETRY_TASK_TIMEOUT_MS = 500;
+  constexpr int64_t COMMAND_TASK_TIMEOUT_MS = 500;
   
   //i2c configs
   constexpr gpio_num_t SDA_PIN = GPIO_NUM_17;
@@ -43,9 +44,9 @@ namespace Monitor{
   }
   
   uint8_t buildSummary(State::Health super, State::Health sensor, State::Health telemetry,
-                       State::Health cmd_relay, State::Health actuator, State::Health logger){      
+                       State::Health command, State::Health actuator, State::Health logger){      
     return (static_cast<uint8_t>(super) << 5) | (static_cast<uint8_t>(sensor) << 4) | 
-           (static_cast<uint8_t>(telemetry) << 3) | (static_cast<uint8_t>(cmd_relay) << 2) | 
+           (static_cast<uint8_t>(telemetry) << 3) | (static_cast<uint8_t>(command) << 2) | 
            (static_cast<uint8_t>(actuator) << 1) | static_cast<uint8_t>(logger);
   }
   
@@ -143,9 +144,18 @@ namespace INIT{
       return true;
     }
   
-    bool cmd_relay(App::RuntimeContext& runtime){return true;} //TODO
-    bool actuator(App::RuntimeContext& runtime){return true;} //TODO
-    bool logger(App::RuntimeContext& runtime){return true;} //TODO
+    bool command(App::RuntimeContext* runtime){
+      if(xTaskCreate(App::commandTask, "command_task", 6144, runtime, 5, &App::command_handle) != pdPASS){
+        std::cout << TAG << "Failed to create CommandTask." << std::endl;
+        vTaskDelete(App::command_handle);
+        return false;
+      }
+      std::cout << TAG << " Successfully created CommandTask." << std::endl;
+      return true;
+    }
+    
+    bool actuator(App::RuntimeContext* runtime){return true;} //TODO
+    bool logger(App::RuntimeContext* runtime){return true;} //TODO
   }//namespace Task
   
 } //namespace INIT
@@ -165,7 +175,7 @@ namespace App{
     
     bool init_sensor_task = false;
     bool init_telemetry_task = false;
-    bool init_cmd_relay_task = false;
+    bool init_command_task = false;
     bool init_actuator_task = false;
     bool init_logger_task = false;
 
@@ -174,20 +184,20 @@ namespace App{
     int64_t next_i2c_init_ms = 0;
     int64_t next_sensor_task_init_ms = 0;
     int64_t next_telemetry_task_init_ms = 0;
-    int64_t next_cmd_relay_init_ms = 0;
+    int64_t next_command_task_init_ms = 0;
     int64_t next_actuator_task_init_ms = 0;
     int64_t next_logger_task_init_ms = 0;
     
     bool sensor_task_stale = false;
     bool telemetry_task_stale = false;
-    bool cmd_relay_task_stale = false;
+    bool command_task_stale = false;
     bool actuator_task_stale = false;
     bool logger_task_stale = false;
     
     State::Health supervisor_health = State::Health::HEALTHY;
     State::Health sensor_health = State::Health::FAULT;
     State::Health telemetry_health = State::Health::FAULT;
-    State::Health cmd_relay_health = State::Health::FAULT;
+    State::Health command_health = State::Health::FAULT;
     State::Health actuator_health = State::Health::FAULT;
     State::Health logger_health = State::Health::FAULT;
     
@@ -206,6 +216,7 @@ namespace App{
     runtime->started_at_ms.store(start_time);
     runtime->sensor_heartbeat_ms.store(start_time);
     runtime->telemetry_heartbeat_ms.store(start_time);
+    runtime->command_heartbeat_ms.store(start_time);
     
     
     bool show_worker_msg = false;
@@ -213,6 +224,7 @@ namespace App{
       const int64_t started_at = runtime->started_at_ms.load();  
       
       const int64_t telemetry_heartbeat = runtime->telemetry_heartbeat_ms.load();
+      const int64_t command_heartbeat = runtime->command_heartbeat_ms.load();
       int64_t now = nowMS();
       if(!init_esp_now && now >= next_esp_now_init_ms){
         init_esp_now = INIT::ESPNOW();
@@ -226,10 +238,19 @@ namespace App{
                              telemetry_heartbeat == 0 || now - telemetry_heartbeat > TELEMETRY_TASK_TIMEOUT_MS,
                              telemetry_task_stale);
         }
+        
+        if(!init_command_task && now >= next_command_task_init_ms){
+          init_command_task = INIT::Task::command(runtime);
+          if(!init_command_task) next_command_task_init_ms = now + INIT_RETRY_INTERVAL_MS;
+        } else{
+          command_health = Monitor::reportHealth("CommandTask",
+                           command_heartbeat == 0 || now - command_heartbeat > COMMAND_TASK_TIMEOUT_MS,
+                           command_task_stale);
+        }
+
         //TODO if(telemetry_health == faulty)
         //TODO   my_node.send(gcs_node, lightweight telemetry including task health and cmd ack);
         //TODO super cmd rx
-        //TODO cmd relay task
       }
         
       const int64_t sensor_heartbeat = runtime->sensor_heartbeat_ms.load();
@@ -269,7 +290,7 @@ namespace App{
       const int64_t last_tx_accepted = runtime->last_tx_request_accepted_ms.load();
       
       snapshot.task_summary = Monitor::buildSummary(supervisor_health, sensor_health,
-                                                    telemetry_health, cmd_relay_health,
+                                                    telemetry_health, command_health,
                                                     actuator_health, logger_health);
       snapshot.captured_at_ms = nowMS();
       xQueueOverwrite(runtime->super_snapshot_queue, &snapshot);

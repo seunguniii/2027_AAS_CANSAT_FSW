@@ -5,4 +5,5 @@ idf_component_register(
     "sensor_task.cpp"
     "telemetry_task.cpp"
     "supervisor_task.cpp"
+    "command_task.cpp"
 )

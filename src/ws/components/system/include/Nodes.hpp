@@ -18,6 +18,7 @@ namespace Node{
     //flight logic (0-16)
     SUPER = 0,
     TELEMETRY = 1,
+    COMMAND = 2,
     
     //test (200-255)
     HEADER_TEST = 200,
