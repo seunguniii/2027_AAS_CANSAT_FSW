@@ -87,8 +87,20 @@ namespace Barometer{
       
       static constexpr uint32_t I2C_FREQ_HZ = 100000;
       
+      static constexpr float Rd = 287.05; //[J/(kg K)] gas const. for dry air
+      static constexpr float g = 9.80665; //[m/s2] gravitational acceleration
+      float PRESSURE0 = 101325; //[Pa] default air pressure @ sea level
+                                 //set altitude with this pressure to ALTITUDE0
+      float TEMPERATURE0 = 298.15; //[K] default temperature, 25 *C
+                                   //set reference temperature for ALTITUDE0
+      float ALTITUDE0 = 0; //[m] default altitude, 0m
+                           //reference altitude for PRESSURE0 and TEMPERATURE0
+      bool CALIBRATED = false;
+      
       bool readRegisters(uint8_t reg, uint8_t* data, size_t length);
       bool writeRegisters(uint8_t reg, const uint8_t* data, size_t lenght);
+      bool calibrate(float P0, float T0, float H0);
+      float calculateAltitude(float P, float T);
   };
 }
 

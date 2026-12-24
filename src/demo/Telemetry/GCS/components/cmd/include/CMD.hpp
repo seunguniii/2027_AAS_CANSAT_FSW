@@ -17,30 +17,38 @@ namespace CMD{
     
     REBOOT = 5,
     
-    CALIBRATE = 100,
+    CALIBRATE = 50,
     
-    ENABLE = 200,
-    ACTIVATE = 201,
+    ENABLE = 100,
+    ACTIVATE = 101,
+    
+    SEND = 200,
+    
+    TEST = 255,
   };
   
   
   enum class Noun: uint8_t{
-    NODE = 0,
-    TASK = NODE, //TODO reword NODE to TASK
+    TASK = 0,
     MCU = 1,
     
-    ALTITUDE = 100,
-    IMU = 101,
-    TIME = 102,
+    ALTITUDE = 50,
+    IMU = 51,
+    CLOCK = 52,
     
-    FLIGHTMODE = 200,
-    MECHANISM = 250,
+    FLIGHTMODE = 100,
+    MECHANISM = 150,
+    
+    SIMALT = 200,
+    
+    TEST = 255,
   };
   
   //FreeRTOS ID, different from Node::ID
   enum class TaskID: uint32_t{
     SENSORS = 50,
     TELEMETRY = 60
+    //COMMAND
   };
   
   

@@ -96,6 +96,8 @@ namespace INIT{
 
     //initial command snapshot
     App::CmdSnapshot cmd{};
+    cmd.cmd_rx.verb = CMD::Verb::INITIAL;
+    cmd.cmd_rx.noun = CMD::Noun::INITIAL;
     cmd.rx_result = CMD::RxResult::NO_PACKET;
     cmd.captured_at_ms = App::nowMS();
     xQueueOverwrite(runtime->cmd_snapshot_queue, &cmd);

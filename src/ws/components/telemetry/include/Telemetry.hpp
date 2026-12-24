@@ -31,7 +31,7 @@ namespace Telemetry {
     float attitude[3];		//[deg]						12bytes	38
     float rot_rate[3];		//[deg/s]	roll, pitch, yaw		12bytes	50
     float acc[3];		//[m/s^2]	east, south, down		12bytes	62
-    uint8_t sensor_state;	//bitmask	sensor+cam status, 2bits each	1bytes (5bits)	74
+    uint8_t sensor_state;	//bitmask	sensor+cam status, 2bits each	1byte (5bits)	74
   
     //cmd [uint16_t sequence_num] [uint8_t verb] [uint8_t noun] [uint32_t param]
     CMD::Ack cmd_rx;		//last received cmd				8bytes	75

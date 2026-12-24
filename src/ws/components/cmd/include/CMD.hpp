@@ -17,30 +17,40 @@ namespace CMD{
     
     REBOOT = 5,
     
-    CALIBRATE = 100,
+    CALIBRATE = 50,
     
-    ENABLE = 200,
-    ACTIVATE = 201,
+    ENABLE = 100,
+    ACTIVATE = 101,
+    
+    SEND = 200,
+    
+    TEST = 254,
+    INITIAL = 255,
   };
   
   
   enum class Noun: uint8_t{
-    NODE = 0,
-    TASK = NODE, //TODO reword NODE to TASK
+    TASK = 0,
     MCU = 1,
     
-    ALTITUDE = 100,
-    IMU = 101,
-    TIME = 102,
+    ALTITUDE = 50,
+    IMU = 51,
+    CLOCK = 52,
     
-    FLIGHTMODE = 200,
-    MECHANISM = 250,
+    FLIGHTMODE = 100,
+    MECHANISM = 150,
+    
+    SIMALT = 200,
+    
+    TEST = 254,
+    INITIAL = 255,
   };
   
   //FreeRTOS ID, different from Node::ID
   enum class TaskID: uint32_t{
     SENSORS = 50,
     TELEMETRY = 60
+    //COMMAND
   };
   
   
@@ -79,12 +89,13 @@ namespace CMD{
     INVALID_DESTINATION = 4,
   };
   
-  CMD buildCMD(Node::Address rx_addr, uint16_t sq_num, 
-               Verb verb, Noun noun, uint32_t param);
-  
+  RxResult getCMD(const Msg::Node& my_node, CMD& cmd);
   bool validateCMD(const CMD& cmd);
   
-  RxResult getCMD(const Msg::Node& my_node, CMD& cmd);
+  CMD buildCMD(Node::Address rx_addr, uint16_t sq_num, 
+               Verb verb, Noun noun, uint32_t param);
+  bool sendCMD(const Msg::Node this_node, const Node::Address rx_addr, const uint16_t sq_num,
+               const Verb verb, const Noun noun, const uint32_t param);
   
   static_assert(sizeof(Node::Address) == 2);
   static_assert(sizeof(CMD) == 12);

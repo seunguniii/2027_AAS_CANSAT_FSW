@@ -7,6 +7,9 @@
 #include "freertos/task.h"
 
 #include "Sensors.hpp"
+#include "Nodes.hpp"
+#include "MCU.hpp"
+#include "CMD.hpp"
 
 namespace{
   constexpr char TAG[] = "[SensorTask]";
@@ -20,6 +23,9 @@ namespace{
   //cam doesn't need a period i suppose?
    
   constexpr int64_t INIT_RETRY_INTERVAL_MS = 1000;
+  
+  constexpr MCU::ID CTR_MCU = MCU::ID::ESP1;
+  const Msg::Node ctr_sensor_node{Node::Address{CTR_MCU, Node::ID::SENSOR}};
 }//namespace  
   
 namespace INIT{
@@ -84,7 +90,7 @@ namespace App{
     
     std::cout << TAG << " SensorTask started." << std::endl;
     
-    while(true){
+    while(true){      
       if (!init_barometer && now >= next_barometer_init_ms) {
         init_barometer = INIT::BMP581(*runtime);
         if (!init_barometer) next_barometer_init_ms = now + INIT_RETRY_INTERVAL_MS;
@@ -130,6 +136,33 @@ namespace App{
       //ir lid
       //ir pq
       //cam?
+      
+      //cmd parser
+      CMD::CMD cmd{};
+      if(CMD::getCMD(ctr_sensor_node, cmd) == CMD::RxResult::ACCEPTED){
+        switch(cmd.verb){
+          case CMD::Verb::CALIBRATE:
+            switch(cmd.noun){
+              case CMD::Noun::ALTITUDE:
+                barometer.calibrate(snapshot.barometer.pressure, snapshot.barometer.temperature, cmd.param);
+                break;
+              
+              case CMD::Noun::IMU:
+                //TODO calibrate imu
+                break;
+              
+              default:
+                //TODO err
+                break;
+            }
+            break;
+            
+          default:
+            //TODO error
+            break;
+        }//switch(cmd.verb)
+      }//if(CMD::getCMD())
+      //TODO cmd ack; update cmd exec
       
       if(snapshot_updated){
         snapshot.captured_at_ms = nowMS();

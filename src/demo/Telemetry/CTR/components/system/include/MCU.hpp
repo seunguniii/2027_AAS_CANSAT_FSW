@@ -65,29 +65,13 @@ namespace MCU{
   //REAL SYSTEMS
   inline constexpr auto PQ = 
     Device<
-      //sensors
-      Node::ID::IMU,
-      Node::ID::BAROMETER,
-      Node::ID::POWER_MONITOR,
-      Node::ID::MAGNETOMETER,
-      Node::ID::GNSS,
-      
       Node::ID::TELEMETRY,
-      
-      //flight logic
       Node::ID::SUPER
     >(ID::PQ);
     
   inline constexpr auto CTR = 
     Device<
-      //sensors
-      Node::ID::IMU,
-      Node::ID::BAROMETER,
-      Node::ID::POWER_MONITOR,
-      
       Node::ID::TELEMETRY,
-      
-      //flight logic
       Node::ID::SUPER
     >(ID::CTR);
     

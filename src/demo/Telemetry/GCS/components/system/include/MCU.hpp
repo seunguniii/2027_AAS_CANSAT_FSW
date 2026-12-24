@@ -65,29 +65,13 @@ namespace MCU{
   //REAL SYSTEMS
   inline constexpr auto PQ = 
     Device<
-      //sensors
-      Node::ID::IMU,
-      Node::ID::BAROMETER,
-      Node::ID::POWER_MONITOR,
-      Node::ID::MAGNETOMETER,
-      Node::ID::GNSS,
-      
       Node::ID::TELEMETRY,
-      
-      //flight logic
       Node::ID::SUPER
     >(ID::PQ);
     
   inline constexpr auto CTR = 
     Device<
-      //sensors
-      Node::ID::IMU,
-      Node::ID::BAROMETER,
-      Node::ID::POWER_MONITOR,
-      
       Node::ID::TELEMETRY,
-      
-      //flight logic
       Node::ID::SUPER
     >(ID::CTR);
     
@@ -125,7 +109,8 @@ namespace MCU{
       
       Node::ID::MSG_ESPNOW_TEST,
       
-      Node::ID::TELEMETRY
+      Node::ID::TELEMETRY,
+      Node::ID::COMMAND
     >(ID::ESP1, {0x44, 0x1B, 0xF6, 0xFD, 0xB6, 0x04});
     
   inline constexpr auto ESP_CAM_0 = 
@@ -136,7 +121,7 @@ namespace MCU{
       Node::ID::MSG_ESPNOW_TEST,
       
       Node::ID::TELEMETRY
-    >(ID::ESP1, {0x90, 0x70, 0x69, 0xF7, 0xF0, 0x18});
+    >(ID::ESP_CAM_0, {0x90, 0x70, 0x69, 0xF7, 0xF0, 0x18});
     
   inline constexpr auto ESP_CAM_1 = 
     Device<
@@ -145,8 +130,8 @@ namespace MCU{
       
       Node::ID::MSG_ESPNOW_TEST,
       
-      Node::ID::TELEMETRY
-    >(ID::ESP1, {0x90, 0x70, 0x69, 0xF8, 0xF2, 0x9C});
+      Node::ID::TELEMETRY      
+    >(ID::ESP_CAM_1, {0x90, 0x70, 0x69, 0xF8, 0xF2, 0x9C});
   
   
   //mac lookup
@@ -168,6 +153,8 @@ namespace MCU{
         return ESP1.macAddress();
       case ID::ESP_CAM_0:
         return ESP_CAM_0.macAddress();
+      case ID::ESP_CAM_1:
+        return ESP_CAM_1.macAddress();
         
       default:
         break;

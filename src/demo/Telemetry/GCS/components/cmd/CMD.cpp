@@ -35,7 +35,6 @@ namespace CMD{
     return this_node.send(cmd, rx_addr);
   }
   
-  
   RxResult getCMD(const Msg::Node& my_node, CMD& cmd){
     Msg::Packet packet{};
     
@@ -73,7 +72,7 @@ namespace CMD{
       case Verb::CALIBRATE:
         return cmd.noun == Noun::ALTITUDE
                || cmd.noun == Noun::IMU
-               || cmd.noun == Noun::TIME;
+               || cmd.noun == Noun::CLOCK;
       
       case Verb::ENABLE:
         return cmd.noun == Noun::FLIGHTMODE

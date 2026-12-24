@@ -3,6 +3,7 @@
 
 #include <iostream>
 #include <cstdint>
+#include <cmath>
 
 #include "esp_timer.h"
 
@@ -52,7 +53,25 @@ namespace Barometer{
     std::cout << "[BMP581] Standby." << std::endl;
     return true;    
   }
-      
+  
+  bool BMP581::calibrate(float P0, float T0, float H0){
+    if(CALIBRATED == true) return false; //TODO add reason
+    
+    PRESSURE0 = P0;
+    TEMPERATURE0 = T0;
+    ALTITUDE0 = H0;
+    CALIBRATED = true;
+    
+    return true;
+  }
+  
+  float BMP581::calculateAltitude(float P, float T){
+    float T_bar = (TEMPERATURE0 + T)*0.5;
+    float h = Rd*T_bar / g * log(PRESSURE0 / P) + ALTITUDE0;
+    
+    return h;
+  }
+  
   Sensor::Barometer BMP581::getData(void){
     /*
     get data from bmp581
@@ -68,7 +87,7 @@ namespace Barometer{
     }
     int32_t temperature_raw = (static_cast<int32_t>(static_cast<int8_t>(data[2])) << 16) |
                               (static_cast<int32_t>(data[1])) << 8 |
-                               static_cast<int32_t>(data[0]);                          
+                               static_cast<int32_t>(data[0]);
     int32_t pressure_raw = (static_cast<int32_t>(static_cast<int8_t>(data[5])) << 16) |
                            (static_cast<int32_t>(data[4])) << 8 |
                             static_cast<int32_t>(data[3]);    
@@ -80,9 +99,9 @@ namespace Barometer{
     //esp_timer_get_time gives [us]; convert to [ms]
     barometer.header.timestamp = static_cast<uint32_t>(esp_timer_get_time() / 1000LL);
     barometer.header.health = State::Health::HEALTHY;
-    barometer.altitude = 123.0; //dummy TODO
-    barometer.pressure = pressure;    
+    barometer.pressure = pressure;
     barometer.temperature = temperature;
+    barometer.altitude = calculateAltitude(pressure, temperature);
   
     return barometer;
   }
