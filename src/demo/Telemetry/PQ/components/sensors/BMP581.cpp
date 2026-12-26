@@ -3,6 +3,7 @@
 
 #include <iostream>
 #include <cstdint>
+#include <cmath>
 
 #include "esp_timer.h"
 
@@ -36,13 +37,7 @@ namespace Barometer{
         
     //sensor config
     std::cout << "[BMP581] Configuring sensor..." << std::endl;
-    //enable pressure reading
-    //pressure enabled = 0x40
-    //OSR_P            = 0x20
-    //OSR_T            = 0x04
-    //------------------------
-    uint8_t osr_config = 0x64;
-    if(!writeRegisters(REG_OSR_CONFIG, &osr_config, 1)) return false;
+    if(!writeRegisters(REG_OSR_CONFIG, &OSR_CONFIG, 1)) return false;
     std::cout << "[BMP581] OSR configured." << std::endl;
         
     //20hz normal
@@ -58,7 +53,25 @@ namespace Barometer{
     std::cout << "[BMP581] Standby." << std::endl;
     return true;    
   }
-      
+  
+  bool BMP581::calibrate(float P0, float T0, float H0){
+    if(CALIBRATED == true) return false; //TODO add reason
+    
+    PRESSURE0 = P0;
+    TEMPERATURE0 = T0 + Kelvin;
+    ALTITUDE0 = H0;
+    CALIBRATED = true;
+    
+    return true;
+  }
+  
+  float BMP581::calculateAltitude(float P, float T){
+    float T_bar = (TEMPERATURE0 + T + Kelvin)*0.5;
+    float h = Rd*T_bar / g * log(PRESSURE0 / P) + ALTITUDE0;
+    
+    return h;
+  }
+  
   Sensor::Barometer BMP581::getData(void){
     /*
     get data from bmp581
@@ -69,12 +82,12 @@ namespace Barometer{
     uint8_t data[6] = {};
     
     if(!readRegisters(REG_TEMP_DATA, data, sizeof(data))){
-      barometer.header.health = Sensor::Health::FAULT;
+      barometer.header.health = State::Health::FAULT;
       return barometer;
     }
     int32_t temperature_raw = (static_cast<int32_t>(static_cast<int8_t>(data[2])) << 16) |
                               (static_cast<int32_t>(data[1])) << 8 |
-                               static_cast<int32_t>(data[0]);                          
+                               static_cast<int32_t>(data[0]);
     int32_t pressure_raw = (static_cast<int32_t>(static_cast<int8_t>(data[5])) << 16) |
                            (static_cast<int32_t>(data[4])) << 8 |
                             static_cast<int32_t>(data[3]);    
@@ -85,10 +98,10 @@ namespace Barometer{
     //fill sensor data
     //esp_timer_get_time gives [us]; convert to [ms]
     barometer.header.timestamp = static_cast<uint32_t>(esp_timer_get_time() / 1000LL);
-    barometer.header.health = Sensor::Health::HEALTHY;
-    barometer.altitude = 123.0; //dummy TODO
-    barometer.pressure = pressure;    
+    barometer.header.health = State::Health::HEALTHY;
+    barometer.pressure = pressure;
     barometer.temperature = temperature;
+    barometer.altitude = calculateAltitude(pressure, temperature);
   
     return barometer;
   }

@@ -14,6 +14,7 @@ namespace Node{
     COMMAND = 2,
     SENSOR = 3,
     ACTUATOR = 4,
+    GIMBAL = 5,
     //TODO actuator, logger etc
     
     //TODO gcs

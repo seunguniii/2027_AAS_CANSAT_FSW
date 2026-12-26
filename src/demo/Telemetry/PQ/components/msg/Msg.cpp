@@ -77,10 +77,9 @@ namespace Msg::detail{
     return false;
   }
   
-  
   bool getPacket(Packet& packet, Address receiver){
     /*
-    packet rx for GS; fills the input packet with queued packet
+    packet rx for GCS; fills the input packet with queued packet
     filters queued packets by receiver
     input: packet, receiver's address
     output: receive result

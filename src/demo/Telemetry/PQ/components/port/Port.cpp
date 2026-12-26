@@ -87,6 +87,14 @@ namespace Port{
         
       resetReceiver();
       if(received_crc != calculated_crc) return false;
+      
+      type = static_cast<FrameType>(frame_type_raw);
+      
+      const size_t packet_offset = SYNC_SIZE + FRAME_TYPE_SIZE;
+      
+      std::memcpy(&packet, &rx_frame[packet_offset], sizeof(Msg::Packet));
+      
+      resetReceiver();
       return true;
     }
   }//namespace

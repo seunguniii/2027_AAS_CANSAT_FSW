@@ -20,7 +20,7 @@ namespace Telemetry {
     State::Flight mode;		//flight mode, flight/sim			1byte	14
     State::CTR_OP state;	//container state				1byte	15
     uint8_t mech_state;		//hex, bit0 dply mech, bit1 pq released		1byte	16
-    uint8_t task_state;		//bitmaske	subtask state, 1bits each	1bytes (6bits)	17
+    uint8_t task_state;		//bitmaske	subtask state, 1bit each	1bytes (6bits)	17
   
     //sensors
     float altitude;		//[m]						4bytes	18
@@ -46,47 +46,47 @@ namespace Telemetry {
   
   
   struct __attribute__((__packed__)) PQ{
-    const char ID[6] = "4047P"; //						6bytes
-    uint32_t mission_time;	//[ms]	time since boot				4bytes
-    uint16_t packet_count;	//	telemetry packet counter		2bytes
-    uint16_t command_count;	//	command received counter		2bytes
+    const char ID[6] = "4047P"; //						6bytes  0
+    uint32_t mission_time;	//[ms]	time since boot				4bytes  6
+    uint16_t packet_count;	//	telemetry packet counter		2bytes  10
+    uint16_t command_count;	//	command received counter		2bytes  12
   
     //states
-    FlightMode mode;		//flight mode, flight/sim			1byte
-    uint8_t mech_state;		//hex, bit0 sp1 dply, bit1 sp2 dply, 		1byte
+    State::Flight mode;		//flight mode, flight/sim			1byte   14
+    uint8_t mech_state;		//hex, bit0 sp1 dply, bit1 sp2 dply, 		1byte   15
 				//     bit2 mgnt dply, bit3 cam rec
-    uint16_t task_state;	//bitmaske	subtask state, 2bits each	2bytes (14bits)
+    uint8_t task_state;		//bitmask	subtask state, 1bit each	1byte (7bits)  16
   
     //sensors
-    float altitude;		//[m]						4bytes
-    float pressure;		//[pa]						4bytes
-    float temperature;		//[C*]						4bytes
-    float voltage;		//[V]		battery voltage			4bytes
-    float current;		//[ma]		battery current			4bytes
-    float rot_rate[3];		//[deg/s]	roll, pitch, yaw		12bytes
-    float acc[3];		//[m/s^2]	east, south, down		12bytes
-    float mag[3];		//[mG]		east, south, down		12bytes
+    float altitude;		//[m]						4bytes  17
+    float pressure;		//[pa]						4bytes  21
+    float temperature;		//[C*]						4bytes  25
+    float voltage;		//[V]		battery voltage			4bytes  29
+    float current;		//[ma]		battery current			4bytes  33
+    float rot_rate[3];		//[deg/s]	roll, pitch, yaw		12bytes 37
+    float acc[3];		//[m/s^2]	east, south, down		12bytes 49
+    float mag[3];		//[mG]		east, south, down		12bytes 61
     
-    uint32_t gnss_time;		//[def]	gnss time				4bytes
-    float gnss_pos[3];		//[deg, deg, m]	lat lon alt			12bytes
-    uint8_t gnss_sats;		//		# of sats			1byte
+    uint32_t gnss_time;		//[def]	gnss time				4bytes  73
+    float gnss_pos[3];		//[deg, deg, m]	lat lon alt			12bytes 77
+    uint8_t gnss_sats;		//		# of sats			1byte   89
     
-    float solar_1;		//[V]		sp voltage			4bytes
-    float solar_2;		//[V]		sp voltage			4bytes
+    float solar_1;		//[V]		sp voltage			4bytes  90
+    float solar_2;		//[V]		sp voltage			4bytes  94
     
-    uint32_t sensor_state;	//bitmask	sensor+cam status, 2bits each	4bytes (22bits)
+    uint16_t sensor_state;	//bitmask	sensor+cam status, 1bit each	2bytes (11bits) 98
   
     //cmd [uint16_t sequence_num] [uint8_t verb] [uint8_t noun] [uint32_t param]
-    CMD::Ack cmd_rx;		//last received cmd				8bytes
-    CMD::RxResult cmd_rx_result;//how did receiving/parsing of the cmd go?	1byte
-    CMD::Ack cmd_exec;		//last executed cmd				8bytes
-    CMD::SCI cmd_sci;		//science experiment				4bytes
-    CMD::RxResult sci_rx_result;//how did receiving/parsing of cmd::sci go?	1byte
+    CMD::Ack cmd_rx;		//last received cmd				8bytes  100
+    CMD::RxResult cmd_rx_result;//how did receiving/parsing of the cmd go?	1byte   108
+    CMD::Ack cmd_exec;		//last executed cmd				8bytes  109
+    CMD::SCI cmd_sci;		//science experiment				4bytes  117
+    CMD::RxResult sci_rx_result;//how did receiving/parsing of cmd::sci go?	1byte   121
     
-    //reserved									1byte
+    //reserved									4byte   122
     
-    uint16_t crc;			//crc16-citt checksum			2bytes
-  };//struct PQ_Telemetry							127bytes + reserved 1byte
+    uint16_t crc;			//crc16-citt checksum			2bytes  126
+  };//struct PQ_Telemetry							124bytes + reserved 4byte
   
 
   //crc helper (packet verification)
@@ -102,7 +102,7 @@ namespace Telemetry {
   bool sendCTR(const Msg::Node& this_node, const Msg::Node& peer_node,
                const Sensor::Barometer& barometer, 
                const Sensor::PowerMonitor& power_monitor,
-               const Sensor::IMU& imu, uint16_t sensor_state,
+               const Sensor::IMU& imu, uint8_t sensor_state,
                State::Flight mode, State::CTR_OP state, uint8_t mech_state, uint8_t task_state,
                CMD::Ack cmd_rx, CMD::RxResult rx_result, CMD::Ack cmd_exec);
                
@@ -110,11 +110,10 @@ namespace Telemetry {
               const Sensor::Barometer& barometer, 
               const Sensor::PowerMonitor& power_monitor,
               const Sensor::IMU& imu,
-              const Sensor::Magnetometer& magnetometer,
               const Sensor::GNSS& gnss,
-              const Sensor::PowerMonitor& sp1_monitor,
-              const Sensor::PowerMonitor& sp2_monitor,
-              FlightMode mode, uint8_t mech_state,
+              const Sensor::PowerMonitor& sp1_monitor, const Sensor::PowerMonitor& sp2_monitor,
+              const Sensor::Magnetometer& magnetometer, uint8_t sensor_state,
+              State::Flight mode, uint8_t mech_state, uint8_t task_state,
               CMD::Ack cmd_rx, CMD::RxResult rx_result, CMD::Ack cmd_exec,
               CMD::SCI cmd_sci, CMD::RxResult sci_rx_result);
 }//namespace telemetry

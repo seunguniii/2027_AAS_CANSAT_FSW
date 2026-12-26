@@ -20,8 +20,8 @@ namespace Telemetry{
                       const Sensor::Magnetometer& magnetometer,
                       const Sensor::GNSS& gnss,
                       const Sensor::PowerMonitor& sp1_monitor,
-                      const Sensor::PowerMonitor& sp2_monitor,
-                      FlightMode mode, uint8_t mech_state,
+                      const Sensor::PowerMonitor& sp2_monitor, uint8_t sensor_state,
+                      State::Flight mode, uint8_t mech_state, uint8_t task_state,
                       CMD::Ack cmd_rx, CMD::RxResult rx_result, CMD::Ack cmd_exec,
                       CMD::SCI cmd_sci, CMD::RxResult sci_rx_result){    
                       
@@ -45,6 +45,7 @@ namespace Telemetry{
     //states
     telemetry.mode = mode;
     telemetry.mech_state = mech_state;
+    telemetry.task_state = task_state;
     
     //sensors
     telemetry.altitude = barometer.altitude;
@@ -60,9 +61,9 @@ namespace Telemetry{
     telemetry.gnss_sats = gnss.sats;
     telemetry.solar_1 = sp1_monitor.voltage;
     telemetry.solar_2 = sp2_monitor.voltage;    
+    telemetry.sensor_state = sensor_state;
     
     //miscellaneous
-    //telemetry.cmd_echo = cmd_logger.echo; TODO
     telemetry.cmd_rx = cmd_rx;
     telemetry.cmd_rx_result = rx_result;
     telemetry.cmd_exec = cmd_exec;
@@ -79,23 +80,18 @@ namespace Telemetry{
               const Sensor::Barometer& barometer, 
               const Sensor::PowerMonitor& power_monitor,
               const Sensor::IMU& imu,
-              const Sensor::Magnetometer& magnetometer,
               const Sensor::GNSS& gnss,
-              const Sensor::PowerMonitor& sp1_monitor,
-              const Sensor::PowerMonitor& sp2_monitor,
-              FlightMode mode, uint8_t mech_state,
+              const Sensor::PowerMonitor& sp0_monitor, const Sensor::PowerMonitor& sp1_monitor,
+              const Sensor::Magnetometer& magnetometer, uint8_t sensor_state,
+              State::Flight mode, uint8_t mech_state, uint8_t task_state,
               CMD::Ack cmd_rx, CMD::RxResult rx_result, CMD::Ack cmd_exec,
               CMD::SCI cmd_sci, CMD::RxResult sci_rx_result){
 
     PQ telemetry = buildPQTelemetry(this_node,
-                                    barometer,
-                                    power_monitor,
-                                    imu,
-                                    magnetometer,
-                                    gnss,
-                                    sp1_monitor,
-                                    sp2_monitor,
-                                    mode, mech_state,
+                                    barometer, power_monitor,
+                                    imu, magnetometer, gnss,
+                                    sp0_monitor, sp1_monitor, sensor_state,
+                                    mode, mech_state, task_state,
                                     cmd_rx, rx_result, cmd_exec,
                                     cmd_sci, sci_rx_result);
     pq_packet_count++;
